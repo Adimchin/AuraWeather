@@ -1,7 +1,16 @@
+import { WeatherElements } from "@/components/WeatherElements";
+import { getWeatherByCity } from "@/lib/services/weather-service";
+import { Suspense } from "react";
+import {checkWeatherIcon} from "@/lib/utils/checkWeatherIcon";
+import { formatWeatherDate } from "@/lib/utils/format-weather-date";
+
 export default async function HomePage() {
+  const weatherData = await getWeatherByCity("Aba");
 
-
-  return (
+  console.log("Weather Data:", weatherData); // Log the weather data for debugging
+  return weatherData.error ? (
+    <div>{weatherData.error}</div>
+  ) : (
     <>
       {/* TOP NAV */}
 
@@ -37,13 +46,13 @@ export default async function HomePage() {
                       near_me
                     </span>
 
-                    <h1 className="text-3xl md:text-7xl font-bold text-[#dae2fd]">
-                      San Francisco
+                    <h1 className="text-3xl md:text-6xl font-bold text-[#dae2fd]">
+                      {weatherData.name},<br /> {weatherData.sys.country}
                     </h1>
                   </div>
 
                   <p className="text-lg text-[#bec8d2]">
-                    Monday, 12 June | 10:30 AM
+                    {formatWeatherDate(weatherData.dt, "|")}
                   </p>
                 </div>
 
@@ -52,11 +61,11 @@ export default async function HomePage() {
                     className="material-symbols-outlined text-[80px] text-[#89ceff] weather-glow"
                     style={{ fontVariationSettings: "'FILL' 1" }}
                   >
-                    partly_cloudy_day
+                    {checkWeatherIcon(weatherData.weather[0].icon)}
                   </span>
 
                   <p className="text-xl font-semibold text-[#89ceff] mt-2">
-                    Partly Cloudy
+                    {weatherData.weather[0].description}
                   </p>
                 </div>
               </div>
@@ -64,7 +73,7 @@ export default async function HomePage() {
               <div className="relative z-10 flex flex-col md:flex-row items-end justify-between mt-16">
                 <div className="flex items-baseline gap-2">
                   <span className="text-7xl md:text-8xl font-bold leading-none text-white">
-                    72°
+                    {weatherData.main.temp}
                   </span>
 
                   <span className="text-3xl font-semibold text-[#bec8d2] mb-1">
@@ -73,45 +82,9 @@ export default async function HomePage() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-6 w-full md:w-auto mt-8 md:mt-0">
-                  <div className="flex flex-col">
-                    <span className="text-xs font-geist text-[#88929b] uppercase tracking-wider">
-                      Feels Like
-                    </span>
-
-                    <span className="text-xl font-semibold text-[#dae2fd]">
-                      68°F
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col">
-                    <span className="text-xs font-geist text-[#88929b] uppercase tracking-wider">
-                      Humidity
-                    </span>
-
-                    <span className="text-xl font-semibold text-[#dae2fd]">
-                      42%
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col">
-                    <span className="text-xs font-geist text-[#88929b] uppercase tracking-wider">
-                      Wind
-                    </span>
-
-                    <span className="text-xl font-semibold text-[#dae2fd]">
-                      12 mph
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col">
-                    <span className="text-xs font-geist text-[#88929b] uppercase tracking-wider">
-                      Visibility
-                    </span>
-
-                    <span className="text-xl font-semibold text-[#dae2fd]">
-                      10 mi
-                    </span>
-                  </div>
+                  <Suspense fallback="Loading...">
+                    <WeatherElements weatherData={weatherData} />
+                  </Suspense>
                 </div>
               </div>
             </div>
