@@ -3,14 +3,16 @@ import { getWeatherByCity } from "@/lib/services/weather-service";
 import { Suspense } from "react";
 import {checkWeatherIcon} from "@/lib/utils/checkWeatherIcon";
 import { formatWeatherDate } from "@/lib/utils/format-weather-date";
+import {getAirQuality} from "@/lib/services/weather-service";
+import { getAqiLabel } from "@/lib/utils/get-aqi-label";
 
 export default async function HomePage() {
   const weatherData = await getWeatherByCity("Aba");
 
-  console.log("Weather Data:", weatherData); // Log the weather data for debugging
-  return weatherData.error ? (
-    <div>{weatherData.error}</div>
-  ) : (
+  const airQualityData = await getAirQuality(weatherData.coord.lat.toString(), weatherData.coord.lon.toString());
+  console.log(JSON.stringify(airQualityData));
+  
+  return (
     <>
       {/* TOP NAV */}
 
@@ -101,13 +103,18 @@ export default async function HomePage() {
                 </span>
 
                 <span className="px-2 py-1 bg-[#00cbe6]/20 text-[#2fd9f4] text-xs font-medium rounded-full">
-                  Good
+                  {getAqiLabel(airQualityData?.list[0]?.main.aqi)[0] || "Unknown"}
                 </span>
               </div>
 
+
+                    
+
+
+
               <div className="flex items-baseline gap-2">
                 <span className="text-3xl font-semibold text-[#dae2fd]">
-                  18
+                  {airQualityData?.list[0]?.components?.pm2_5 || 18}
                 </span>
 
                 <span className="text-sm font-geist text-[#88929b]">PM2.5</span>
