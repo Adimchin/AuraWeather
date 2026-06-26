@@ -1,4 +1,7 @@
-export function formatWeatherDate(timestamp: number, divider: string): string {
+import { connection } from "next/server";
+
+export async function formatWeatherDate(timestamp: number, divider: string) {
+  await connection();
   const date = new Date(timestamp * 1000); // convert seconds → milliseconds
 
   const dayName = date.toLocaleDateString("en-US", {
