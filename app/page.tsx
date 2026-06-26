@@ -1,41 +1,29 @@
 import { WeatherElements } from "@/components/WeatherElements";
 import { getWeatherByCity } from "@/lib/services/weather-service";
 import { Suspense } from "react";
-import {checkWeatherIcon} from "@/lib/utils/checkWeatherIcon";
+import { checkWeatherIcon } from "@/lib/utils/checkWeatherIcon";
 import { formatWeatherDate } from "@/lib/utils/format-weather-date";
-import {getAirQuality} from "@/lib/services/weather-service";
+import { getAirQuality } from "@/lib/services/weather-service";
 import { getAqiLabel } from "@/lib/utils/get-aqi-label";
+import { HourlyForcasts } from "@/components/HourlyForcasts";
+import { DailyForcasts } from "@/components/DailyForcasts";
+import { SearchSection } from "@/components/SearchSection";
 
-export default async function HomePage() {
-  const weatherData = await getWeatherByCity("Aba");
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ city?: string }> }) {
+  const city = (await searchParams).city;
+  const weatherData = await getWeatherByCity(city || "Aba");
 
-  const airQualityData = await getAirQuality(weatherData.coord.lat.toString(), weatherData.coord.lon.toString());
-  console.log(JSON.stringify(airQualityData));
-  
+  const { lat, lon } = weatherData.coord;
+
+  const airQualityData = await getAirQuality(lat.toString(), lon.toString());
+
   return (
     <>
       {/* TOP NAV */}
 
       <main className="max-w-7xl mx-auto px-6 py-10 flex flex-col gap-10">
         {/* Search Section */}
-        <section className="w-full flex flex-col md:flex-row gap-4 items-center">
-          <div className="relative w-full max-w-xl group">
-            <span className="material-symbols-outlined absolute left-6 top-1/2 -translate-y-1/2 text-[#88929b] group-focus-within:text-[#89ceff] transition-colors">
-              location_on
-            </span>
-
-            <input
-              className="w-full pl-16 pr-6 py-4 glass-card rounded-xl border-white/10 focus:border-[#89ceff] focus:ring-1 focus:ring-[#89ceff] outline-none text-[#dae2fd] placeholder:text-[#88929b] transition-all"
-              placeholder="Search for a city..."
-              type="text"
-            />
-          </div>
-
-          <button className="w-full md:w-auto px-10 py-4 bg-[#0ea5e9] text-[#003751] font-semibold text-xl rounded-xl hover:brightness-110 active:scale-95 transition-all shadow-[0_4px_20px_rgba(14,165,233,0.3)]">
-            Search Weather
-          </button>
-        </section>
-
+       <SearchSection />
         {/* Main Content Area: Bento-style Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Primary Weather Card (Prominent) */}
@@ -103,14 +91,10 @@ export default async function HomePage() {
                 </span>
 
                 <span className="px-2 py-1 bg-[#00cbe6]/20 text-[#2fd9f4] text-xs font-medium rounded-full">
-                  {getAqiLabel(airQualityData?.list[0]?.main.aqi)[0] || "Unknown"}
+                  {getAqiLabel(airQualityData?.list[0]?.main.aqi)[0] ||
+                    "Unknown"}
                 </span>
               </div>
-
-
-                    
-
-
 
               <div className="flex items-baseline gap-2">
                 <span className="text-3xl font-semibold text-[#dae2fd]">
@@ -184,161 +168,17 @@ export default async function HomePage() {
           </h2>
 
           <div className="flex gap-6 overflow-x-auto pb-4 no-scrollbar">
-            {/* Forecast Item */}
-            <div className="flex-shrink-0 w-28 glass-card rounded-2xl p-4 flex flex-col items-center gap-2 border-[#89ceff]/20 bg-[#0ea5e9]/10">
-              <span className="text-xs font-medium text-[#dae2fd]">Now</span>
-
-              <span
-                className="material-symbols-outlined text-[#89ceff]"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                partly_cloudy_day
-              </span>
-
-              <span className="text-xl font-semibold text-[#dae2fd]">72°</span>
-            </div>
-
-            {/* Other Items */}
-            <div className="flex-shrink-0 w-28 glass-card rounded-2xl p-4 flex flex-col items-center gap-2 hover:bg-white/5 transition-all">
-              <span className="text-xs font-medium text-[#88929b]">1 PM</span>
-              <span className="material-symbols-outlined text-[#89ceff]">
-                wb_sunny
-              </span>
-              <span className="text-xl font-semibold text-[#dae2fd]">74°</span>
-            </div>
-
-            <div className="flex-shrink-0 w-28 glass-card rounded-2xl p-4 flex flex-col items-center gap-2 hover:bg-white/5 transition-all">
-              <span className="text-xs font-medium text-[#88929b]">2 PM</span>
-              <span className="material-symbols-outlined text-[#89ceff]">
-                wb_sunny
-              </span>
-              <span className="text-xl font-semibold text-[#dae2fd]">75°</span>
-            </div>
-
-            <div className="flex-shrink-0 w-28 glass-card rounded-2xl p-4 flex flex-col items-center gap-2 hover:bg-white/5 transition-all">
-              <span className="text-xs font-medium text-[#88929b]">3 PM</span>
-
-              <span
-                className="material-symbols-outlined text-[#89ceff]"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                partly_cloudy_day
-              </span>
-
-              <span className="text-xl font-semibold text-[#dae2fd]">74°</span>
-            </div>
-
-            <div className="flex-shrink-0 w-28 glass-card rounded-2xl p-4 flex flex-col items-center gap-2 hover:bg-white/5 transition-all">
-              <span className="text-xs font-medium text-[#88929b]">4 PM</span>
-
-              <span
-                className="material-symbols-outlined text-[#89ceff]"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                cloud
-              </span>
-
-              <span className="text-xl font-semibold text-[#dae2fd]">72°</span>
-            </div>
-
-            <div className="flex-shrink-0 w-28 glass-card rounded-2xl p-4 flex flex-col items-center gap-2 hover:bg-white/5 transition-all">
-              <span className="text-xs font-medium text-[#88929b]">5 PM</span>
-              <span className="material-symbols-outlined text-[#89ceff]">
-                rainy
-              </span>
-              <span className="text-xl font-semibold text-[#dae2fd]">69°</span>
-            </div>
-
-            <div className="flex-shrink-0 w-28 glass-card rounded-2xl p-4 flex flex-col items-center gap-2 hover:bg-white/5 transition-all">
-              <span className="text-xs font-medium text-[#88929b]">6 PM</span>
-              <span className="material-symbols-outlined text-[#89ceff]">
-                rainy
-              </span>
-              <span className="text-xl font-semibold text-[#dae2fd]">67°</span>
-            </div>
+            <HourlyForcasts lat={lat.toString()} lon={lon.toString()} />
           </div>
         </section>
         {/* 7-Day Forecast (Card List) */}
-        <section className="glass-card rounded-3xl p-10 flex flex-col gap-6">
+        <section className="glass-card rounded-3xl p-10 flex flex-col gap-6 min-w-0 max-w-full">
           <h2 className="text-xl font-semibold text-[#dae2fd]">
             7-Day Forecast
           </h2>
 
           <div className="flex flex-col gap-1">
-            {/* Day Row */}
-            <div className="flex items-center justify-between p-4 hover:bg-white/5 rounded-xl transition-all cursor-pointer">
-              <span className="w-24 text-[#dae2fd] text-base">Tuesday</span>
-
-              <div className="flex items-center gap-4">
-                <span className="material-symbols-outlined text-[#89ceff]">
-                  wb_sunny
-                </span>
-                <span className="text-sm font-medium text-[#88929b]">
-                  Sunny
-                </span>
-              </div>
-
-              <div className="flex items-center gap-6">
-                <span className="text-[#dae2fd] font-semibold text-xl">
-                  76°
-                </span>
-                <span className="text-[#88929b] text-base w-8">62°</span>
-              </div>
-            </div>
-
-            <div className="h-px bg-white/5 w-full"></div>
-
-            {/* Day Row */}
-            <div className="flex items-center justify-between p-4 hover:bg-white/5 rounded-xl transition-all cursor-pointer">
-              <span className="w-24 text-[#dae2fd] text-base">Wednesday</span>
-
-              <div className="flex items-center gap-4">
-                <span
-                  className="material-symbols-outlined text-[#89ceff]"
-                  style={{ fontVariationSettings: "'FILL' 1" }}
-                >
-                  partly_cloudy_day
-                </span>
-
-                <span className="text-sm font-medium text-[#88929b]">
-                  P. Cloudy
-                </span>
-              </div>
-
-              <div className="flex items-center gap-6">
-                <span className="text-[#dae2fd] font-semibold text-xl">
-                  72°
-                </span>
-                <span className="text-[#88929b] text-base w-8">58°</span>
-              </div>
-            </div>
-
-            <div className="h-px bg-white/5 w-full"></div>
-
-            {/* Day Row */}
-            <div className="flex items-center justify-between p-4 hover:bg-white/5 rounded-xl transition-all cursor-pointer">
-              <span className="w-24 text-[#dae2fd] text-base">Thursday</span>
-
-              <div className="flex items-center gap-4">
-                <span
-                  className="material-symbols-outlined text-[#89ceff]"
-                  style={{ fontVariationSettings: "'FILL' 1" }}
-                >
-                  cloud
-                </span>
-
-                <span className="text-sm font-medium text-[#88929b]">
-                  Cloudy
-                </span>
-              </div>
-
-              <div className="flex items-center gap-6">
-                <span className="text-[#dae2fd] font-semibold text-xl">
-                  68°
-                </span>
-                <span className="text-[#88929b] text-base w-8">55°</span>
-              </div>
-            </div>
+            <DailyForcasts lat={lat.toString()} lon={lon.toString()} />
           </div>
         </section>
       </main>
