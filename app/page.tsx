@@ -1,13 +1,14 @@
-import { WeatherElements } from "@/components/WeatherElements";
+import { WeatherElements } from "@/components/home-page/WeatherElements";
 import { getWeatherByCity } from "@/lib/services/weather-service";
 import { Suspense } from "react";
 import { checkWeatherIcon } from "@/lib/utils/checkWeatherIcon";
 import { formatWeatherDate } from "@/lib/utils/format-weather-date";
 import { getAirQuality } from "@/lib/services/weather-service";
 import { getAqiLabel } from "@/lib/utils/get-aqi-label";
-import { HourlyForcasts } from "@/components/HourlyForcasts";
-import { DailyForcasts } from "@/components/DailyForcasts";
-import { SearchSection } from "@/components/SearchSection";
+import { HourlyForcasts } from "@/components/home-page/HourlyForcasts";
+import { DailyForcasts } from "@/components/home-page/DailyForcasts";
+import { SearchSection } from "@/components/home-page/SearchSection";
+import { SunMoonCard } from "@/components/home-page/SunMoonCard";
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ city?: string }> }) {
   const city = (await searchParams).city;
@@ -113,51 +114,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </div>
 
             {/* Sun & Moon Card */}
-            <div className="glass-card rounded-3xl p-6 flex flex-col gap-4 grow justify-center relative overflow-hidden">
-              <div
-                className="absolute inset-0 bg-cover bg-center opacity-10"
-                style={{
-                  backgroundImage:
-                    "url('https://lh3.googleusercontent.com/aida-public/AB6AXuCo-tNB6V2HLfUy7-U31jbuoxUHb7n7tV0BZOFufdTHjKT9kLoEdbGmOfchmu2eS457doAnIf6O-7lwSS9z8xMUGVg4H-muWDgiSBQ7KHXOpDvhCDqbjiHP562_dopK7kP0Nm_pc3cNbQPbeXLNwLpWUCejgbwbBfjUK7B3EpvKenMWNZ_0p5GkzOMGOZ54NEzWrp8a5-jSv_OD1W_2dckxOf1S8wMyOl4q97Gb43Ey-o9K_uM8UeQPXzUUT_iQYGimuwF4V4voU8c')",
-                }}
-              />
-
-              <div className="relative z-10 flex flex-col gap-6">
-                <div className="flex items-center gap-4">
-                  <span className="material-symbols-outlined text-[#89ceff] text-3xl">
-                    wb_sunny
-                  </span>
-
-                  <div>
-                    <span className="text-xs font-geist text-[#88929b] uppercase block">
-                      Sunrise
-                    </span>
-
-                    <span className="text-xl font-semibold text-[#dae2fd]">
-                      05:48 AM
-                    </span>
-                  </div>
-                </div>
-
-                <div className="border-t border-white/5 w-full"></div>
-
-                <div className="flex items-center gap-4">
-                  <span className="material-symbols-outlined text-[#8d90ff] text-3xl">
-                    bedtime
-                  </span>
-
-                  <div>
-                    <span className="text-xs font-geist text-[#88929b] uppercase block">
-                      Sunset
-                    </span>
-
-                    <span className="text-xl font-semibold text-[#dae2fd]">
-                      08:32 PM
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <SunMoonCard sunrise={weatherData.sys.sunrise} sunset={weatherData.sys.sunset} />
           </aside>
         </div>
 
